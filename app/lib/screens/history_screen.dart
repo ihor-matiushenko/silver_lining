@@ -86,85 +86,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> _editLocalItem(HistoryItem item) async {
-    final promptController = TextEditingController(text: item.promptText);
-    final reframedController =
-        TextEditingController(text: item.response.reframedText ?? '');
-
-    final saved = await showDialog<bool>(
+    final result = await showDialog<({String prompt, String reframed})>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Edit Saved Reflection',
-          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: promptController,
-                maxLines: 2,
-                style: AppTypography.body,
-                decoration: InputDecoration(
-                  labelText: 'Original thought',
-                  labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: reframedController,
-                maxLines: 4,
-                style: AppTypography.body,
-                decoration: InputDecoration(
-                  labelText: 'AI-assisted perspective (editable)',
-                  labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
-                  filled: true,
-                  fillColor: AppColors.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Save'),
-          ),
-        ],
+      builder: (ctx) => _EditReflectionDialog(
+        initialPrompt: item.promptText,
+        initialReframed: item.response.reframedText ?? '',
       ),
     );
 
-    if (saved == true) {
+    if (result != null) {
       final updated = HistoryItem(
         id: item.id,
         dateString: item.dateString,
-        promptText: promptController.text.trim().isNotEmpty
-            ? promptController.text.trim()
-            : item.promptText,
+        promptText: result.prompt.isNotEmpty ? result.prompt : item.promptText,
         response: ReframeResponse(
           isSafe: item.response.isSafe,
           safetyCategory: item.response.safetyCategory,
-          reframedText: reframedController.text.trim(),
+          reframedText: result.reframed,
           crisisTriggered: item.response.crisisTriggered,
           emergencyHotline: item.response.emergencyHotline,
         ),
@@ -173,9 +111,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
       await StorageService.updateHistoryItem(updated);
       await _loadHistory();
     }
-
-    promptController.dispose();
-    reframedController.dispose();
   }
 
   @override
@@ -277,6 +212,105 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _EditReflectionDialog extends StatefulWidget {
+  final String initialPrompt;
+  final String initialReframed;
+
+  const _EditReflectionDialog({
+    required this.initialPrompt,
+    required this.initialReframed,
+  });
+
+  @override
+  State<_EditReflectionDialog> createState() => _EditReflectionDialogState();
+}
+
+class _EditReflectionDialogState extends State<_EditReflectionDialog> {
+  late final TextEditingController _promptController;
+  late final TextEditingController _reframedController;
+
+  @override
+  void initState() {
+    super.initState();
+    _promptController = TextEditingController(text: widget.initialPrompt);
+    _reframedController = TextEditingController(text: widget.initialReframed);
+  }
+
+  @override
+  void dispose() {
+    _promptController.dispose();
+    _reframedController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: const Text(
+        'Edit Saved Reflection',
+        style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _promptController,
+              maxLines: 2,
+              style: AppTypography.body,
+              decoration: InputDecoration(
+                labelText: 'Original thought',
+                labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+                filled: true,
+                fillColor: AppColors.background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _reframedController,
+              maxLines: 4,
+              style: AppTypography.body,
+              decoration: InputDecoration(
+                labelText: 'AI-assisted perspective (editable)',
+                labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+                filled: true,
+                fillColor: AppColors.background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () => Navigator.of(context).pop((
+            prompt: _promptController.text.trim(),
+            reframed: _reframedController.text.trim(),
+          )),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

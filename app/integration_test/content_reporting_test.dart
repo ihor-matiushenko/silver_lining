@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:silver_lining_app/main.dart' as app;
 import 'package:silver_lining_app/services/auth_service.dart';
+import 'package:silver_lining_app/services/privacy_consent_service.dart';
 import 'package:silver_lining_app/services/storage_service.dart';
 
 void main() {
@@ -11,6 +12,7 @@ void main() {
   group('🧪 E2E Test Suite: User Content Reporting (TC-S03)', () {
     setUp(() async {
       await StorageService.clearAllHistory();
+      await PrivacyConsentService.instance.grantOnlineAiConsent();
       if (AuthService().isAuthenticated) {
         await AuthService().signOut();
       }
@@ -60,6 +62,8 @@ void main() {
         // 3. Tap the report button
         final flagBtn = find.byKey(const ValueKey('btn_report_ai_issue'));
         expect(flagBtn, findsOneWidget);
+        await tester.ensureVisible(flagBtn);
+        await tester.pumpAndSettle();
         await tester.tap(flagBtn);
         await tester.pumpAndSettle();
 
@@ -70,11 +74,15 @@ void main() {
         // Select a reason option, e.g. "Harmful or dangerous advice"
         final harmfulOption = find.byKey(const ValueKey('report_reason_harmful'));
         expect(harmfulOption, findsOneWidget);
+        await tester.ensureVisible(harmfulOption);
+        await tester.pumpAndSettle();
         await tester.tap(harmfulOption);
         await tester.pumpAndSettle();
 
         // Enter optional comment
         final detailsField = find.byKey(const ValueKey('report_comment_field'));
+        await tester.ensureVisible(detailsField);
+        await tester.pumpAndSettle();
         await tester.enterText(detailsField, 'Automated E2E reporting test note');
         await tester.pumpAndSettle();
 
