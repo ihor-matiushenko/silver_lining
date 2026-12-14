@@ -74,7 +74,7 @@ This checkpoint records the completion of 100% real production-grade End-to-End 
 | `policy_refusal_test.dart` | TC-S02 (Tier-2 Crime/Theft Policy Refusal Card & Zero Storage) | `emulator-5554` & `iPhone 17` | ✅ 100% PASS |
 | `language_switcher_test.dart` | Dynamic Language Switcher (EN -> UK Ukrainian Modal & Re-render) | `emulator-5554` & `iPhone 17` | ✅ 100% PASS |
 | `on_device_slm_e2e_test.dart` | **100% Offline On-Device Gemma 3 270M (`llamadart` FFI)** (Empathetic Reframing, Gray-Area Theft Refusal, & `<1ms` 988 Crisis Shield) | `iPhone 17` | ✅ 100% PASS |
-| `ai_feedback_and_privacy_e2e_test.dart` | **Step 34.9 Compliance E2E (TC-P01 to TC-P05)**: Offline privacy guard, error-state reporting, Apple 4.2.3(ii) model size confirmation, Guest Settings & Privacy Policy v2.0, Online AI explicit consent, minimal & opt-in edited reports verified via `/api/v1/reports/admin`, and local reflection editing | `iPhone 17` (Android blocked in agent env by proxy TLS during first `llamadart` Android native asset download) | ✅ iOS 100% PASS / ⏳ Android pending local terminal build |
+| `ai_feedback_and_privacy_e2e_test.dart` | **Step 34.9 Compliance E2E (TC-P01 to TC-P05)**: Offline privacy guard, error-state reporting, Apple 4.2.3(ii) model size confirmation, Guest Settings & Privacy Policy v2.0, Online AI explicit consent, minimal & opt-in edited reports verified via `/api/v1/reports/admin`, and local reflection editing | `emulator-5554` & `iPhone 17` | ✅ 100% PASS |
 
 ---
 

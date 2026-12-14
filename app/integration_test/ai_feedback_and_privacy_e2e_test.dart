@@ -288,12 +288,32 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Edit Saved Reflection'), findsOneWidget);
 
-        await tester.enterText(find.byType(TextField).first, 'Edited milestone reflection');
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Save'));
+        final editPromptField = find.byKey(const ValueKey('edit_reflection_prompt_field'));
+        await tester.enterText(editPromptField, 'Edited milestone reflection');
+        FocusManager.instance.primaryFocus?.unfocus();
         await tester.pumpAndSettle();
 
-        expect(find.text('"Edited milestone reflection"'), findsOneWidget);
+        final saveBtn = find.text('Save');
+        await tester.ensureVisible(saveBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit Saved Reflection'), findsNothing);
+
+        final waitEdit = DateTime.now().add(const Duration(seconds: 5));
+        while (DateTime.now().isBefore(waitEdit) &&
+            find.text('"Edited milestone reflection"').evaluate().isEmpty) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+
+        final storedAfterEdit = await StorageService.loadHistoryItems();
+        expect(
+          find.text('"Edited milestone reflection"'),
+          findsOneWidget,
+          reason:
+              'Stored prompts after edit: ${storedAfterEdit.map((i) => i.promptText).toList()}',
+        );
       },
     );
   });

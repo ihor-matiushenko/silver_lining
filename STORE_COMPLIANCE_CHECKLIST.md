@@ -37,7 +37,7 @@ Silver Lining AI is a **text-only** self-reflection and cognitive reframing app.
 ### Automated Verification Evidence
 - Backend: `backend/tests/test_report_api.py`, `backend/tests/test_web_policies_and_deletion.py`, `backend/tests/test_account_deletion.py`, `backend/tests/test_auth_flow.py` (`16/16` PASS).
 - Flutter Unit/Widget: `app/test/compliance_widgets_test.dart`, `app/test/on_device_slm_test.dart`, `app/test/cards_test.dart` (`31/31` PASS, `0` analyzer issues).
-- Flutter E2E: `app/integration_test/ai_feedback_and_privacy_e2e_test.dart` & `app/integration_test/content_reporting_test.dart` (**100% PASS on iOS `iPhone 17` Simulator** against live FastAPI + PostgreSQL; Android `emulator-5554` requires first-time `llamadart-native-android-arm64-v0.9.0.tar.gz` download from a terminal without MITM proxy TLS interception).
+- Flutter E2E: `app/integration_test/ai_feedback_and_privacy_e2e_test.dart` & `app/integration_test/content_reporting_test.dart` (**100% PASS on BOTH iOS `iPhone 17` Simulator and Android `emulator-5554`** against live FastAPI + PostgreSQL).
 
 ---
 

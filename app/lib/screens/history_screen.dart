@@ -261,6 +261,7 @@ class _EditReflectionDialogState extends State<_EditReflectionDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
+              key: const ValueKey('edit_reflection_prompt_field'),
               controller: _promptController,
               maxLines: 2,
               style: AppTypography.body,
@@ -277,6 +278,7 @@ class _EditReflectionDialogState extends State<_EditReflectionDialog> {
             ),
             const SizedBox(height: 12),
             TextField(
+              key: const ValueKey('edit_reflection_reframed_field'),
               controller: _reframedController,
               maxLines: 4,
               style: AppTypography.body,
