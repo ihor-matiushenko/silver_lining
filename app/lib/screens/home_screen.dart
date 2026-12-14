@@ -33,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // Reactive state variables
   bool _isLoading = false;
   ReframeResponse? _response;
+  String? _lastSubmittedPrompt;
 
   @override
   void initState() {
@@ -53,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _isLoading = true;
       _response = null;
+      _lastSubmittedPrompt = text;
     });
 
     final result = await _service.reframeThought(
@@ -117,7 +119,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 24),
 
             // Declarative Result Card Router
-            if (_response != null) ResultCard(response: _response!),
+            if (_response != null)
+              ResultCard(
+                response: _response!,
+                originalPrompt: _lastSubmittedPrompt,
+              ),
 
             const SizedBox(height: 32),
 

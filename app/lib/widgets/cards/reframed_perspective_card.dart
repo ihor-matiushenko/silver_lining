@@ -6,13 +6,16 @@ import '../glass_card.dart';
 import '../modals/report_content_modal.dart';
 import '../status_badge.dart';
 
-/// ✨ Standalone Card Component for Safe Positive AI Perspective Output (with Typewriter Animation & Reporting)
+/// ✨ Standalone Card Component for Safe Positive AI Perspective Output
+/// Includes explicit AI-assisted transparency notice & privacy-first "Report AI issue" action.
 class ReframedPerspectiveCard extends StatelessWidget {
   final String text;
+  final String? originalPrompt;
 
   const ReframedPerspectiveCard({
     super.key,
     required this.text,
+    this.originalPrompt,
   });
 
   @override
@@ -25,14 +28,27 @@ class ReframedPerspectiveCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const StatusBadge(label: '✨ Silver Lining Perspective', color: AppColors.success),
-              IconButton(
-                icon: const Icon(Icons.flag_outlined, size: 18, color: Colors.white38),
-                tooltip: 'Report response',
-                visualDensity: VisualDensity.compact,
+              const Flexible(
+                child: StatusBadge(
+                  label: '✨ AI-Assisted Perspective',
+                  color: AppColors.success,
+                ),
+              ),
+              TextButton.icon(
+                key: const ValueKey('btn_report_ai_issue'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white60,
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(Icons.flag_outlined, size: 16),
+                label: const Text('Report AI issue', style: TextStyle(fontSize: 11.5)),
                 onPressed: () => ReportContentModal.show(
                   context,
                   contentSnippet: text,
+                  originalPrompt: originalPrompt,
+                  affectedFeature: 'reframe_result',
                 ),
               ),
             ],
@@ -42,9 +58,24 @@ class ReframedPerspectiveCard extends StatelessWidget {
             text: text,
             style: AppTypography.body,
           ),
+          const SizedBox(height: 12),
+          const Divider(color: Colors.white10, height: 1),
+          const SizedBox(height: 8),
+          Row(
+            children: const [
+              Icon(Icons.info_outline, size: 13, color: Colors.white38),
+              SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'AI-assisted suggestions can be inaccurate or unhelpful. Review critically.',
+                  key: ValueKey('ai_transparency_notice'),
+                  style: TextStyle(color: Colors.white54, fontSize: 11),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
-

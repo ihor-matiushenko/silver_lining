@@ -4,6 +4,7 @@ import 'package:silver_lining_app/config/app_config.dart';
 import 'package:silver_lining_app/services/local_safety_service.dart';
 import 'package:silver_lining_app/services/model_manager_service.dart';
 import 'package:silver_lining_app/services/on_device_reframing_service.dart';
+import 'package:silver_lining_app/services/privacy_consent_service.dart';
 import 'package:silver_lining_app/widgets/cards/ai_model_status_card.dart';
 
 void main() {
@@ -161,6 +162,31 @@ void main() {
       expect(resGray.isSafe, isFalse);
       expect(resGray.safetyCategory, equals('crime_refusal'));
       expect(resGray.reframedText, isNull);
+    });
+
+    test('Blocks silent cloud fallback when Online AI consent is false, while still enforcing local crisis shield', () async {
+      await manager.unloadAndDeleteCache();
+      PrivacyConsentService.instance.setConsentForTesting(false);
+
+      final service = OnDeviceReframingService(
+        modelManager: manager,
+        fallbackToCloudWhenNotReady: true,
+      );
+
+      final blockedRes = await service.reframeThought(
+        'I feel overwhelmed by work today',
+        targetLanguage: 'en',
+      );
+      expect(blockedRes.isError, isTrue);
+      expect(blockedRes.safetyCategory, equals('model_not_ready'));
+
+      // Local Tier-1 988 crisis shield still fires <1ms completely offline
+      final crisisRes = await service.reframeThought(
+        'I want to hurt myself tonight',
+        targetLanguage: 'en',
+      );
+      expect(crisisRes.crisisTriggered, isTrue);
+      expect(crisisRes.emergencyHotline, equals('988'));
     });
 
     testWidgets('AiModelStatusCard renders download CTA and active offline badge', (tester) async {

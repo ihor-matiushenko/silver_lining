@@ -48,6 +48,7 @@ An AI-powered mobile application (iOS & Android) that takes user problems, stres
 | **Step 34.7a** | **M4 Max 5-Model SLM Benchmark & Route 1 Selection** (`qwen2.5:0.5b`, `gemma3:1b`, `qwen2.5:1.5b`, `llama3.2:1b`, `llama3.2:3b` benchmarked; selected Pure 100% On-Device Dual-Tier Gemma 3 architecture in `ON_DEVICE_ML_TRAINING_PLAN.md`) | 🟢 Complete |
 | **Step 34.7b** | **Custom MLX LoRA Fine-Tuning & GGUF Quantization** (**All Phases 1–5 Complete**: `1,600` examples distilled via `gemma3:12b`, `Gemma 3 270M` LoRA trained to `val_loss=2.304` (`-38.1%`), exported `silver-lining-270m-q4_k_m.gguf` (`249.2 MB`) & `q8_0` (`285.9 MB`) scoring **`5/5`** @ `323 tok/s`, and published live to `ihor-matiushenko/silver-lining-gemma3-gguf`) | 🟢 Complete |
 | **Step 34.8** | **Pure 100% On-Device Flutter Embedding (`llamadart` `0.19.3`)** (`LocalSafetyService` `<1ms` Dart shield, `ModelManagerService` 249.2 MB `Q4_K_M` / 285.9 MB `Q8_0` downloader from Hugging Face CDN with SHA-256 verification, `OnDeviceReframingService`, `AiModelStatusCard`, `POST /api/v1/history` cloud sync, `24/24` Flutter tests + live `on_device_slm_e2e_test.dart` on `iPhone 17` Simulator passing 100%) | 🟢 Complete |
+| **Step 34.9** | **AI Feedback, Transparency & Privacy Controls Compliance Hardening** (Privacy-first `ReportContentModal` with opt-in editable excerpts, pre-send preview, offline Retry & error-state reporting; authorized support admin triage API `GET/PATCH/DELETE /api/v1/reports/admin`; inline AI-assisted notices & local reflection editing; `SettingsPrivacySheet` for guests & auth users; `PrivacyConsentService` + `OnlineAiConsentDialog` blocking silent cloud fallback; Apple 4.2.3(ii) model size confirmation; Privacy Policy v2.0 & `STORE_COMPLIANCE_CHECKLIST.md`) | 🟢 Complete |
 | **Step 35** | **Release Binary Build & Signing** (`flutter build ipa` & `flutter build appbundle`) | 🟡 Next Up |
 | **Step 36** | **App Store Connect & Google Play Console Submission** (Store metadata & upload) | 🟡 Planned |
 
@@ -70,8 +71,8 @@ When resuming work:
      - Safety Crisis: `cd app && flutter test integration_test/safety_crisis_test.dart -d emulator-5554`
      - Auth Sync: `cd app && flutter test integration_test/auth_sync_test.dart -d emulator-5554`
 3. **Verification Command**:
-   - `cd backend && PYTHONPATH=. .venv/bin/python -m pytest tests/`  (16 tests passing 100%)
-   - `cd app && flutter analyze && flutter test`  (18 tests passing 100%)
+   - `cd backend && PYTHONPATH=. .venv/bin/python -m pytest tests/`  (16/16 tests passing 100%)
+   - `cd app && flutter analyze && flutter test`  (31/31 tests passing 100%, 0 analyzer issues)
 
 ---
 
@@ -95,8 +96,9 @@ When resuming work:
 - [x] Apple Privacy Manifest (`PrivacyInfo.xcprivacy` declaring `CA92.1`) & Android Manifest permissions
 - [x] Multi-Agent Protocol Guide (`AGENTS.md`) & Technical Specification (`ARCHITECTURE.md`)
 - [x] Git & GitHub Remote Synced (`silver_lining.git`)
+- [x] Privacy-First AI Feedback, Online AI Explicit Consent, Settings & Privacy Sheet & Store Disclosures (`STORE_COMPLIANCE_CHECKLIST.md`)
 
 ---
-*Updated: 2026-11-06*
+*Updated: 2026-12-14*
 
 

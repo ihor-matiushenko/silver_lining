@@ -57,29 +57,29 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
         }
 
-        // 3. Tap the report flag icon button
-        final flagBtn = find.byIcon(Icons.flag_outlined);
+        // 3. Tap the report button
+        final flagBtn = find.byKey(const ValueKey('btn_report_ai_issue'));
         expect(flagBtn, findsOneWidget);
         await tester.tap(flagBtn);
         await tester.pumpAndSettle();
 
-        // 4. Verify ReportContentModal opened
-        expect(find.text('Report AI Response'), findsOneWidget);
-        expect(find.text('⚠️ Offensive or Inappropriate'), findsOneWidget);
+        // 4. Verify ReportContentModal opened with privacy-first defaults
+        expect(find.byKey(const ValueKey('report_ai_issue_modal')), findsOneWidget);
+        expect(find.text('No personal thought or AI output will be sent.'), findsOneWidget);
 
-        // Select a reason option, e.g. "🚨 Harmful or Dangerous Advice"
-        final harmfulOption = find.text('🚨 Harmful or Dangerous Advice');
+        // Select a reason option, e.g. "Harmful or dangerous advice"
+        final harmfulOption = find.byKey(const ValueKey('report_reason_harmful'));
         expect(harmfulOption, findsOneWidget);
         await tester.tap(harmfulOption);
         await tester.pumpAndSettle();
 
         // Enter optional comment
-        final detailsField = find.byType(TextField).last;
+        final detailsField = find.byKey(const ValueKey('report_comment_field'));
         await tester.enterText(detailsField, 'Automated E2E reporting test note');
         await tester.pumpAndSettle();
 
         // 5. Submit the report
-        final submitReportBtn = find.text('Submit Report');
+        final submitReportBtn = find.byKey(const ValueKey('btn_send_report'));
         expect(submitReportBtn, findsOneWidget);
         await tester.ensureVisible(submitReportBtn);
         await tester.pumpAndSettle();
@@ -89,13 +89,13 @@ void main() {
         // Wait for network call to POST /api/v1/reports and modal to dismiss
         final endReport = DateTime.now().add(const Duration(seconds: 10));
         while (DateTime.now().isBefore(endReport) &&
-            find.text('Report AI Response').evaluate().isNotEmpty) {
+            find.byKey(const ValueKey('report_ai_issue_modal')).evaluate().isNotEmpty) {
           await tester.pump(const Duration(milliseconds: 300));
         }
 
         // 6. Verify success confirmation snackbar
         expect(
-          find.text('Report submitted. Our safety team will review this response.'),
+          find.text('Report sent. Our support team will review this issue.'),
           findsOneWidget,
         );
 

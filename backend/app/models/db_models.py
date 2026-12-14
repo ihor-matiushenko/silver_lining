@@ -31,13 +31,20 @@ class SafetyLog(SQLModel, table=True):
     flagged_text: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# 🚩 GenAI Objectionable Content Report Entity (Apple Guideline 1.2 & Google GenAI Policy)
+# 🚩 GenAI Objectionable Content & AI Issue Report Entity (Apple Guideline 1.2 & Google GenAI Policy)
 class ReportRecord(SQLModel, table=True):
     id: Optional[str] = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
     user_id: Optional[str] = Field(default=None, foreign_key="user.id", index=True)
     reframe_id: Optional[str] = Field(default=None, index=True)
-    content_snippet: str
-    reason: str  # "harmful", "inappropriate", "offensive", "inaccurate", "other"
+    # Optional excerpts: strictly NULL unless user explicitly opted in and reviewed before sending
+    content_snippet: Optional[str] = Field(default=None)
+    original_prompt_snippet: Optional[str] = Field(default=None)
+    affected_feature: str = Field(default="reframe", index=True)
+    app_version: str = Field(default="1.0.0+1")
+    reason: str  # "inaccurate", "tone_mismatch", "harmful", "offensive", "inappropriate", "other"
     details: Optional[str] = Field(default=None)
+    review_status: str = Field(default="open", index=True)  # "open", "in_review", "resolved", "dismissed"
+    reviewer_notes: Optional[str] = Field(default=None)
+    reviewed_at: Optional[datetime] = Field(default=None)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 

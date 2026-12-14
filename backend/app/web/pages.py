@@ -401,64 +401,77 @@ def render_privacy_page(lang: str = "en") -> str:
         <main class="glass-card">
             <span class="badge badge-privacy">App Store & Google Play Compliant</span>
             <h1>Privacy Policy</h1>
-            <p class="effective-date">Effective Date: October 1, 2026 • Version 1.1</p>
+            <p class="effective-date">Effective Date: December 14, 2026 • Version 2.0</p>
 
             <p>
                 At <strong>Silver Lining AI</strong>, we believe your personal thoughts, stresses, and reflections belong to you alone. 
-                This Privacy Policy describes our strict data handling practices in complete compliance with the 
-                <strong>Apple App Store Review Guidelines (Guideline 5.1.1)</strong> and the <strong>Google Play Data Safety Section</strong>.
+                This Privacy Policy explains what stays strictly on your device, what can leave your device, why, and how you can delete your data in full compliance with the 
+                <strong>Apple App Store Review Guidelines (Guideline 5.1.1)</strong> and the <strong>Google Play User Data &amp; Data Safety policies</strong>.
             </p>
 
-            <h2>1. Our Dual-Tier Data Architecture</h2>
-            <p>We operate under an explicit privacy-first dual-tier model:</p>
+            <h2>1. What Stays on Your Device (Local-First Architecture)</h2>
+            <p>Silver Lining AI is a <strong>text-only</strong> self-reflection app (we do not access your microphone, camera, audio recordings, or media library) built around an explicit privacy-first dual-tier model:</p>
             <ul>
                 <li>
-                    <strong>🆓 Guest Users (Local Only, 0 Cloud Storage):</strong> 
-                    When using Silver Lining in guest mode, your prompts are evaluated ephemerally by our AI model and safety engine. 
-                    <strong>Zero personal reflections or thought logs are stored in our backend database.</strong> All history is stored exclusively on your physical device using local encrypted storage.
+                    <strong>🧠 On-Device Local AI Processing (Default Offline Mode):</strong>
+                    When you download our on-device Small Language Model (<code>Gemma 3 270M</code> GGUF, ~249 MB Compact or ~286 MB High-Precision), all safety checks and perspective reframings run <strong>100% locally on your device</strong>. Neither your input thoughts nor generated perspectives leave your phone.
                 </li>
                 <li>
-                    <strong>🔒 Authenticated Users (Encrypted Cloud Sync):</strong> 
-                    When you voluntarily sign up via Email, Sign in with Apple, or Sign in with Google, we store your email address and synced reflections in an encrypted PostgreSQL database to allow cross-device backup.
+                    <strong>🆓 Guest Users (Local Only, 0 Cloud Storage):</strong>
+                    When using Silver Lining in guest mode, <strong>zero personal reflections or thought logs are stored in our backend database.</strong> Your history, favorites, language preference, and consent settings remain exclusively on your physical device.
                 </li>
             </ul>
 
-            <h2>2. Generative AI Processing & Safety Guardrails</h2>
-            <p>
-                Silver Lining leverages state-of-the-art Large Language Models to transform stressful thoughts into constructive psychological perspectives:
-            </p>
+            <h2>2. What Can Leave Your Device &amp; Why</h2>
+            <p>Data leaves your device only when you explicitly initiate or opt into one of the following features:</p>
             <ul>
-                <li><strong>No Advertising Profiling:</strong> Your inputs and AI-generated reframings are <strong>never sold</strong> to advertisers, data brokers, or commercial marketing firms.</li>
-                <li><strong>No Model Retraining:</strong> We do not use your private personal journal entries to train public generative AI foundational models.</li>
-                <li><strong>3-Tier Safety Guardrails:</strong> Prompts are strictly checked prior to generation to intercept crisis situations (self-harm, violence, abuse). When crisis inputs are detected, emergency hotline information (such as 988) is provided immediately and no reframing occurs.</li>
+                <li>
+                    <strong>📦 Initial Model Download (User-Initiated):</strong>
+                    Before downloading the on-device AI model, the app displays the exact download size and asks for your confirmation. The model file is fetched over HTTPS from Hugging Face Hub CDN (<a href="https://huggingface.co/privacy" target="_blank" rel="noopener">Hugging Face Privacy Policy</a>). No personal thoughts are sent during model download.
+                </li>
+                <li>
+                    <strong>☁️ Optional Online AI Mode (Explicit Consent Required):</strong>
+                    Online AI processing is <strong>disabled by default</strong>. If you explicitly opt in via Settings &amp; Privacy after reviewing our disclosure, your submitted text and selected language code are sent over TLS/HTTPS to the Silver Lining AI Backend (<code>api.silverlining.app</code>) and processed by our cloud AI provider (Google Gemini AI / Google LLC) solely to generate your reframed perspective. You can revoke consent at any time.
+                </li>
+                <li>
+                    <strong>🔒 Authenticated Users (Optional Encrypted Cloud Sync):</strong>
+                    When you voluntarily sign up via Email, Sign in with Apple, or Sign in with Google, we store your email address and synced reflections in an encrypted PostgreSQL database to provide cross-device backup.
+                </li>
+                <li>
+                    <strong>🚩 User-Initiated AI Issue Reports:</strong>
+                    If you choose to tap <em>Report AI issue</em> and confirm <em>Send report</em>, only the fields you review before sending are transmitted to our developer-controlled support endpoint: selected reason, optional comment, affected feature, and app version. Excerpts of AI output or your original thought are <strong>off by default</strong> and are included only if you explicitly opt in and review/edit them. Report contents are kept out of general analytics and crash logs.
+                </li>
             </ul>
 
-            <h2>3. Third-Party Infrastructure & Compliance Links</h2>
-            <p>
-                To provide secure authentication and cloud synchronization, we partner exclusively with enterprise infrastructure providers that adhere to international security and privacy benchmarks:
-            </p>
+            <h2>3. Generative AI Processing &amp; Safety Guardrails</h2>
             <ul>
-                <li><strong>Supabase Authentication:</strong> Handles secure identity management, OAuth 2.0 tokens, and ES256 cryptographic verification. (<a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase Privacy Policy</a>)</li>
+                <li><strong>No Advertising Profiling:</strong> Your inputs, reflections, and reports are <strong>never sold</strong> to advertisers, data brokers, or marketing networks.</li>
+                <li><strong>No Model Retraining:</strong> We do not use your private personal reflections to train public foundational AI models.</li>
+                <li><strong>3-Tier Safety Guardrails:</strong> Inputs are evaluated on-device (and server-side if Online AI is enabled) to intercept self-harm crises (surfacing the 988 lifeline) and prohibited content.</li>
+            </ul>
+
+            <h2>4. Third-Party Infrastructure &amp; Compliance Links</h2>
+            <ul>
+                <li><strong>Supabase Authentication:</strong> Handles optional account identity management and ES256 JWT verification. (<a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase Privacy Policy</a>)</li>
                 <li><strong>Sign in with Apple:</strong> Supports Apple's Private Relay email hiding feature. (<a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple Privacy Policy</a>)</li>
-                <li><strong>Sign in with Google:</strong> Provides secure Google identity federation. (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>)</li>
+                <li><strong>Sign in with Google &amp; Gemini AI (Optional Online AI only):</strong> Identity federation and optional consented cloud inference. (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>)</li>
+                <li><strong>Hugging Face Hub CDN:</strong> Hosts public quantized GGUF model weights for user-initiated local download. (<a href="https://huggingface.co/privacy" target="_blank" rel="noopener">Hugging Face Privacy Policy</a>)</li>
             </ul>
 
-            <h2>4. Data Retention & Right to be Forgotten (GDPR & CCPA)</h2>
-            <p>
-                You retain complete ownership over your data at all times:
-            </p>
+            <h2>5. Data Retention, Report Governance &amp; Deletion Rights (GDPR &amp; CCPA)</h2>
             <ul>
-                <li><strong>In-App Immediate Deletion:</strong> You can purge individual history items or your entire account with a single tap in the app's Account Settings.</li>
-                <li><strong>Web-Based Deletion Portal:</strong> In full compliance with Google Play Data Safety policies, if you have uninstalled the app or lost access to your device, you may request complete deletion of your account and reflections via our <a href="/delete-account">Web Account Deletion Portal</a>.</li>
-                <li><strong>Permanent Cascade:</strong> When an account is deleted, your account row, synced reflections, safety logs, and report records are permanently purged from PostgreSQL.</li>
+                <li><strong>In-App Immediate Deletion:</strong> Delete individual reflections or your entire account directly inside the app's Account &amp; Settings menu.</li>
+                <li><strong>Web-Based Deletion Portal:</strong> Request permanent account and cloud data deletion anytime via our <a href="/delete-account">Web Account Deletion Portal</a> (also works if you uninstalled the app).</li>
+                <li><strong>Support Report Access &amp; Retention:</strong> AI issue reports are accessible only to authorized Silver Lining support &amp; safety staff via authenticated admin endpoints, retained for up to <strong>90 days</strong> for safety triage, and permanently purged thereafter or immediately upon verified deletion request to <a href="mailto:support@silverlining.app">support@silverlining.app</a>.</li>
+                <li><strong>Permanent Cascade:</strong> Deleting your account permanently purges your user row, synced reflections, safety logs, and associated report records from PostgreSQL.</li>
             </ul>
 
-            <h2>5. Security & Encryption in Transit</h2>
+            <h2>6. Security &amp; Encryption in Transit</h2>
             <p>
-                All communications between the Silver Lining mobile application and our backend APIs are strictly encrypted using Transport Layer Security (TLS 1.3 / HTTPS). Authentication utilizes industry-standard JSON Web Tokens (JWT) verified via asymmetric public-key cryptography.
+                All communications between the Silver Lining mobile application and backend APIs use Transport Layer Security (TLS 1.3 / HTTPS). Authentication uses JSON Web Tokens (JWT) verified via asymmetric public-key cryptography.
             </p>
 
-            <h2>6. Governing Language</h2>
+            <h2>7. Governing Language</h2>
             <p style="font-size: 0.9rem; opacity: 0.85;">
                 This Privacy Policy is provided in English as the official, legally binding document across all app stores worldwide. Any local translations provided are for informational convenience only.
             </p>

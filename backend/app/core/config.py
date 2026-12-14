@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-1.5-flash"
 
+    # 🛡️ Authorized Support Staff Review Token & Report Retention Policy
+    SUPPORT_ADMIN_TOKEN: str = "dev-support-admin-token-change-in-prod"
+    REPORT_RETENTION_DAYS: int = 90
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

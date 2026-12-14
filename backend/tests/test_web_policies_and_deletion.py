@@ -36,8 +36,13 @@ def test_privacy_policy_page():
     assert "Guideline 5.1.1" in html
     assert "Google Play" in html
     assert "Guest Users (Local Only, 0 Cloud Storage)" in html
+    assert "On-Device Local AI Processing" in html
+    assert "Optional Online AI Mode" in html
+    assert "User-Initiated AI Issue Reports" in html
+    assert "90 days" in html
     assert "https://supabase.com/privacy" in html
     assert "https://www.apple.com/legal/privacy/" in html
+    assert "https://huggingface.co/privacy" in html
 
 def test_terms_of_service_page():
     """Verify GET /terms returns HTML incorporating Apple Standard EULA and wellness disclaimer"""

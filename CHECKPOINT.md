@@ -1,14 +1,19 @@
 # 📌 Silver Lining Project Checkpoint (`CHECKPOINT.md`)
 
-**Date**: November 10, 2026  
-**Status**: Step 34.7b & Step 34.8 Complete (On-Device `Gemma 3 270M` `.gguf` Published to Hugging Face CDN + Integrated into Flutter via `llamadart 0.19.3`, `LocalSafetyService`, `ModelManagerService`, `OnDeviceReframingService`, & `AiModelStatusCard`; `24/24` Flutter Tests & `16/16` Backend Tests Passing) -> Ready for Step 35 (Release Binary Build & Signing)  
+**Date**: December 14, 2026  
+**Status**: Step 34.9 Complete (Privacy-First AI Feedback, Transparency & Privacy Controls + Support Triage Workflow + Online AI Explicit Consent + Privacy Policy v2.0 & `STORE_COMPLIANCE_CHECKLIST.md`; `31/31` Flutter Tests & `16/16` Backend Tests Passing, `0` analyzer issues) -> Ready for Step 35 (Release Binary Build & Signing)  
 **Branch**: `main`
 
 ---
 
 ## 🎯 1. Executive Summary
 
-This checkpoint records our latest milestones across Mobile E2E Verification and On-Device SLM Engineering:
+This checkpoint records our latest milestones across AI Compliance Hardening, Mobile E2E Verification, and On-Device SLM Engineering:
+0. **Step 34.9 Completed — AI Feedback, Transparency & Privacy Controls (`STORE_COMPLIANCE_CHECKLIST.md`)**:
+   - **Privacy-First In-App AI Issue Reporting**: Upgraded [`ReportContentModal`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/widgets/modals/report_content_modal.dart) to send only `reason`, optional `comment`, `affected_feature`, and `app_version` by default (zero thought/output text unless user explicitly opts in via editable excerpt fields), with a live pre-send payload summary, explicit `Send report`/`Cancel` controls, and inline offline `Retry` without background submission. Wired into `ReframedPerspectiveCard`, `ErrorFeedbackCard` (even with no AI output), and `HistoryCard`.
+   - **Support Staff Review Workflow**: Upgraded `ReportRecord` & `POST /api/v1/reports` (nullable content excerpts + triage fields) and added `X-Support-Admin-Token`-gated `GET /api/v1/reports/admin`, `PATCH /api/v1/reports/admin/{id}`, and `DELETE /api/v1/reports/admin/{id}` in [`report_router.py`](file:///Users/ihormatiushenko/Workspace/silver_lining/backend/app/api/v1/report_router.py) with 90-day retention and analytics/crash-log exclusion.
+   - **AI Transparency & User Controls**: Added inline `AI-Assisted Perspective` labels and critical-review notices on `ReframedPerspectiveCard` and `HistoryCard`, plus in-place editing of saved local reflections in `HistoryScreen`.
+   - **Privacy Flows & Explicit Online AI Consent**: Added [`PrivacyConsentService`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/services/privacy_consent_service.dart) (Online AI OFF by default), [`OnlineAiConsentDialog`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/widgets/dialogs/online_ai_consent_dialog.dart) identifying Silver Lining Backend + Google Gemini AI (Google LLC), [`SettingsPrivacySheet`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/widgets/dialogs/settings_privacy_sheet.dart) accessible to both Guests and Authenticated users, Apple 4.2.3(ii) explicit size confirmation dialog before downloading models in [`AiModelStatusCard`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/widgets/cards/ai_model_status_card.dart), updated Privacy Policy v2.0 in [`pages.py`](file:///Users/ihormatiushenko/Workspace/silver_lining/backend/app/web/pages.py) & [`legal_info_dialog.dart`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/widgets/dialogs/legal_info_dialog.dart), added Android `https` `<queries>` intent, and documented store disclosures in [`STORE_COMPLIANCE_CHECKLIST.md`](file:///Users/ihormatiushenko/Workspace/silver_lining/STORE_COMPLIANCE_CHECKLIST.md).
 1. **Step 34.8 Completed — Pure 100% On-Device Flutter SLM Integration (`llamadart 0.19.3`)**:
    - Integrated `llamadart: ^0.19.3` and `llamadart_llama_cpp_flutter: ^0.19.3` (Apple SwiftPM XCFramework companion) into `app/pubspec.yaml`.
    - Built [`LocalSafetyService`](file:///Users/ihormatiushenko/Workspace/silver_lining/app/lib/services/local_safety_service.dart) (`<1ms` pure-Dart Tier-1 988 Crisis Shield + Tier-2 Crime Regexes + output-level refusal detection across `en`, `uk`, `es`, `de`, `fr`).

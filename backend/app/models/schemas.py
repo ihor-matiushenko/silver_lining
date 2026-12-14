@@ -38,18 +38,31 @@ class ReframeResponse(BaseModel):
         description="Hotline number (e.g., '988') if crisis was triggered"
     )
 
-# 🚩 GenAI Objectionable Content Report Schemas (Apple 1.2 & Google Play GenAI Policy)
+# 🚩 GenAI Objectionable Content & AI Issue Report Schemas (Apple 1.2 & Google Play GenAI Policy)
 class ReportRequest(BaseModel):
-    content_snippet: str = Field(
-        min_length=1,
-        description="Reframed AI text or problem snippet being reported"
-    )
     reason: str = Field(
-        description="Reason for report: inappropriate, harmful, offensive, inaccurate, other"
+        min_length=1,
+        description="Reason for report: inaccurate, tone_mismatch, harmful, offensive, inappropriate, other"
     )
     details: Optional[str] = Field(
         default=None,
-        description="Optional additional context or comments provided by user"
+        description="Optional user-provided comment"
+    )
+    affected_feature: str = Field(
+        default="reframe",
+        description="App feature where the issue occurred (e.g. reframe_result, ai_error_state, history_review)"
+    )
+    app_version: str = Field(
+        default="1.0.0+1",
+        description="App version submitting the report"
+    )
+    content_snippet: Optional[str] = Field(
+        default=None,
+        description="Optional user-approved, editable excerpt of AI output (omitted by default)"
+    )
+    original_prompt_snippet: Optional[str] = Field(
+        default=None,
+        description="Optional user-approved, editable excerpt of user prompt (omitted by default)"
     )
     reframe_id: Optional[str] = Field(
         default=None,
@@ -62,6 +75,30 @@ class ReportResponse(BaseModel):
     message: str = Field(
         default="Report submitted successfully for safety review.",
         description="Confirmation message returned to user"
+    )
+
+class ReportAdminItem(BaseModel):
+    id: str
+    user_id: Optional[str] = None
+    reframe_id: Optional[str] = None
+    reason: str
+    details: Optional[str] = None
+    affected_feature: str
+    app_version: str
+    content_snippet: Optional[str] = None
+    original_prompt_snippet: Optional[str] = None
+    review_status: str
+    reviewer_notes: Optional[str] = None
+    reviewed_at: Optional[str] = None
+    created_at: str
+
+class ReportReviewUpdateRequest(BaseModel):
+    review_status: str = Field(
+        description="Updated review status: open, in_review, resolved, dismissed"
+    )
+    reviewer_notes: Optional[str] = Field(
+        default=None,
+        description="Optional internal triage notes recorded by authorized support staff"
     )
 
 # 🗑️ In-App Account Deletion Response Schema (Apple 5.1.1(v) & Google Play Data Deletion)

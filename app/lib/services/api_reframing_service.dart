@@ -182,24 +182,36 @@ class ApiReframingService implements ReframingServiceInterface {
     }
   }
 
-  /// 🚩 Submits an objectionable AI content report (Apple Guideline 1.2 & Google GenAI Policy)
+  /// 🚩 Submits a privacy-first AI issue or objectionable content report (Apple 1.2 & Google GenAI Policy)
+  /// By default, only [reason], optional [details], [affectedFeature], and [appVersion] are transmitted.
+  /// [contentSnippet] and [originalPromptSnippet] are ONLY sent when explicitly opted in by the user.
   Future<bool> submitReport({
-    required String contentSnippet,
     required String reason,
     String? details,
+    String affectedFeature = 'reframe_result',
+    String appVersion = AppConfig.appVersion,
+    String? contentSnippet,
+    String? originalPromptSnippet,
     String? reframeId,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1/reports');
     try {
       final Map<String, dynamic> payload = {
-        'content_snippet': contentSnippet,
         'reason': reason,
+        'affected_feature': affectedFeature,
+        'app_version': appVersion,
       };
-      if (details != null && details.isNotEmpty) {
-        payload['details'] = details;
+      if (details != null && details.trim().isNotEmpty) {
+        payload['details'] = details.trim();
       }
-      if (reframeId != null) {
-        payload['reframe_id'] = reframeId;
+      if (contentSnippet != null && contentSnippet.trim().isNotEmpty) {
+        payload['content_snippet'] = contentSnippet.trim();
+      }
+      if (originalPromptSnippet != null && originalPromptSnippet.trim().isNotEmpty) {
+        payload['original_prompt_snippet'] = originalPromptSnippet.trim();
+      }
+      if (reframeId != null && reframeId.trim().isNotEmpty) {
+        payload['reframe_id'] = reframeId.trim();
       }
 
       final response = await http.post(
@@ -208,8 +220,8 @@ class ApiReframingService implements ReframingServiceInterface {
         body: jsonEncode(payload),
       );
       return response.statusCode == 200;
-    } catch (e) {
-      debugPrint('⚠️ Error submitting content report: $e');
+    } catch (_) {
+      // Do not log report contents to crash/analytics logs
       return false;
     }
   }

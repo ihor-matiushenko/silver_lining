@@ -63,6 +63,26 @@ class StorageService {
     }
   }
 
+  /// Updates an existing history item in place by ID (supports user edits).
+  static Future<bool> updateHistoryItem(HistoryItem updatedItem) async {
+    try {
+      final items = await loadHistoryItems();
+      final idx = items.indexWhere((i) => i.id == updatedItem.id);
+      if (idx == -1) return false;
+      items[idx] = updatedItem;
+
+      final prefs = await SharedPreferences.getInstance();
+      final String jsonString = jsonEncode(items.map((i) => i.toJson()).toList());
+      final success = await prefs.setString(_storageKey, jsonString);
+      if (success) {
+        historyRevision.value++;
+      }
+      return success;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// Deletes a history item by ID.
   static Future<bool> deleteHistoryItem(String id) async {
     try {
@@ -110,6 +130,28 @@ class StorageService {
     try {
       final prefs = await SharedPreferences.getInstance();
       return await prefs.setString(_languageKey, langCode);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static const String _onlineAiConsentKey = 'silver_lining_online_ai_consent_v1';
+
+  /// Returns true ONLY if the user has explicitly consented to Online/Cloud AI processing.
+  static Future<bool> getOnlineAiConsent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_onlineAiConsentKey) ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Persists explicit Online/Cloud AI consent choice.
+  static Future<bool> saveOnlineAiConsent(bool granted) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return await prefs.setBool(_onlineAiConsentKey, granted);
     } catch (e) {
       return false;
     }

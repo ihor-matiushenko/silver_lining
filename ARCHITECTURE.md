@@ -102,7 +102,7 @@ backend/
 │   │   ├── history_router.py    # GET/POST/DELETE /api/v1/history controllers
 │   │   ├── localization_router.py# GET /api/v1/l10n/{lang_code} controller
 │   │   ├── auth_router.py       # DELETE /api/v1/auth/delete-account controller (Apple 5.1.1(v))
-│   │   ├── report_router.py     # POST /api/v1/reports controller (Apple 1.2 & Google GenAI)
+│   │   ├── report_router.py     # POST /api/v1/reports & support admin GET/PATCH/DELETE /api/v1/reports/admin
 │   │   └── web_router.py        # GET /privacy, /terms, /delete-account & POST /api/v1/auth/request-web-deletion
 │   ├── web/                     # 🌐 Public Web Page Renderers & Templates
 │   │   └── pages.py             # Dark-mode glassmorphic HTML/CSS pages for Privacy, Terms & Deletion Portal
@@ -192,6 +192,7 @@ app/
 │   ├── local_safety_service.dart   # <1ms Pure-Dart Tier-1 Crisis (988) & Tier-2 Crime Guardrails
 │   ├── model_manager_service.dart  # Hugging Face CDN downloader, SHA-256 verifier & LlamaEngine manager
 │   ├── on_device_reframing_service.dart # 100% Offline Gemma 3 270M GGUF inference service (llamadart)
+│   ├── privacy_consent_service.dart # Explicit opt-in consent state for optional Online/Cloud AI (OFF by default)
 │   ├── storage_service.dart        # Local Key-Value store (shared_preferences)
 │   ├── dynamic_localization_service.dart # Real-time backend UI dictionary fetcher
 │   ├── emergency_launcher_service.dart   # Native OS phone intent launcher (url_launcher)
@@ -229,12 +230,14 @@ app/
     ├── dialogs/
     │   ├── account_legal_dialog.dart# Dedicated profile dialog with legal links, sign out & deletion
     │   ├── language_selector_modal.dart # Bottom sheet modal for picking language or following device
-    │   └── legal_info_dialog.dart  # Modal dialog displaying Medical Disclaimer, Privacy Policy & EULA
+    │   ├── legal_info_dialog.dart  # Modal dialog displaying Medical Disclaimer, Privacy Policy v2.0 & EULA + external URL launch
+    │   ├── online_ai_consent_dialog.dart # Explicit third-party AI disclosure & consent modal (Apple 5.1.1/5.1.2 & Play User Data)
+    │   └── settings_privacy_sheet.dart # Accessible Settings & Privacy sheet for both Guests & Authenticated Users
     ├── footers/
     │   ├── legal_links_row.dart    # Centered "Terms of Service • Privacy Policy" links row
     │   └── medical_disclaimer_footer.dart# Reusable medical & wellness disclaimer banner
     ├── modals/
-    │   └── report_content_modal.dart# Bottom sheet modal for reporting objectionable AI responses (Apple 1.2)
+    │   └── report_content_modal.dart# Privacy-first AI issue reporting modal (opt-in editable excerpts, pre-send preview, offline Retry)
     └── forms/
         ├── auth_mode_switch.dart   # Segmented tab control toggling Sign In vs Create Account
         ├── input_form_card.dart    # Thought input form card encapsulating chips & submit
@@ -307,9 +310,15 @@ The system implements an industry-standard **3-tier zero-hardcoding universal mu
 * `id`: String (UUID primary key)
 * `user_id`: Optional String (foreign key to `user.id`, indexed)
 * `reframe_id`: Optional String (indexed)
-* `content_snippet`: String
-* `reason`: String ("harmful", "inappropriate", "offensive", "inaccurate", "other")
+* `content_snippet`: Optional String (`NULL` unless explicitly opted in & reviewed by user)
+* `original_prompt_snippet`: Optional String (`NULL` unless explicitly opted in & reviewed by user)
+* `affected_feature`: String (default `"reframe"`, indexed)
+* `app_version`: String (default `"1.0.0+1"`)
+* `reason`: String (`"inaccurate"`, `"tone_mismatch"`, `"harmful"`, `"offensive"`, `"inappropriate"`, `"other"`)
 * `details`: Optional String
+* `review_status`: String (default `"open"`, indexed: `"open"`, `"in_review"`, `"resolved"`, `"dismissed"`)
+* `reviewer_notes`: Optional String
+* `reviewed_at`: Optional Datetime UTC
 * `created_at`: Datetime UTC
 
 ---

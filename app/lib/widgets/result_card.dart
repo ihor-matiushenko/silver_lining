@@ -8,10 +8,12 @@ import 'cards/reframed_perspective_card.dart';
 /// 🎯 Declarative Router Component that delegates to single-responsibility styled cards.
 class ResultCard extends StatelessWidget {
   final ReframeResponse response;
+  final String? originalPrompt;
 
   const ResultCard({
     super.key,
     required this.response,
+    this.originalPrompt,
   });
 
   @override
@@ -27,6 +29,7 @@ class ResultCard extends StatelessWidget {
       return ErrorFeedbackCard(
         key: const ValueKey('card_error_feedback'),
         response: response,
+        originalPrompt: originalPrompt,
       );
     }
 
@@ -39,6 +42,7 @@ class ResultCard extends StatelessWidget {
     return ReframedPerspectiveCard(
       key: const ValueKey('card_perspective_result'),
       text: response.reframedText ?? '',
+      originalPrompt: originalPrompt,
     );
   }
 }

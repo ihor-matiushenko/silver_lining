@@ -60,6 +60,14 @@ class AppConfig {
     return 'http://127.0.0.1:8000';
   }
 
+  /// 📱 Shipped App Version included in user-initiated support reports
+  static const String appVersion = '1.0.0+1';
+
+  /// 🌐 Public legal & privacy compliance URLs
+  static String get privacyPolicyUrl => '$apiBaseUrl/privacy';
+  static String get termsOfServiceUrl => '$apiBaseUrl/terms';
+  static String get deleteAccountUrl => '$apiBaseUrl/delete-account';
+
   // 🧠 On-Device SLM (Gemma 3 270M Fine-Tuned GGUF) Configuration
   static const String hfRepoId = 'ihor-matiushenko/silver-lining-gemma3-gguf';
 

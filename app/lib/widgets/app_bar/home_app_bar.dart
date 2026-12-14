@@ -5,6 +5,7 @@ import '../../services/dynamic_localization_service.dart';
 import '../../theme/app_colors.dart';
 import '../dialogs/account_legal_dialog.dart';
 import '../dialogs/language_selector_modal.dart';
+import '../dialogs/settings_privacy_sheet.dart';
 
 /// 🔝 Reusable Home Screen AppBar Component
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -44,6 +45,14 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           actions: [
+            // ⚙️ Settings & Privacy Button (Accessible for BOTH Guests and Authenticated Users)
+            IconButton(
+              key: const ValueKey('btn_settings_action'),
+              tooltip: 'Settings & Privacy',
+              icon: const Icon(Icons.settings_outlined, color: Colors.white70),
+              onPressed: () => SettingsPrivacySheet.show(context),
+            ),
+
             // 🌐 Language Selector Button
             IconButton(
               key: const ValueKey('btn_language_action'),

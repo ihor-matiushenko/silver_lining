@@ -46,9 +46,9 @@ class AiModelStatusCard extends StatelessWidget {
                 ),
                 IconButton(
                   key: const ValueKey('unload_on_device_model_button'),
-                  tooltip: 'Switch to Cloud Mode',
+                  tooltip: 'Unload On-Device Model',
                   icon: const Icon(
-                    Icons.cloud_sync_outlined,
+                    Icons.eject_rounded,
                     size: 18,
                     color: Colors.white54,
                   ),
@@ -197,7 +197,7 @@ class AiModelStatusCard extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    onPressed: () => modelManager.downloadAndLoadModel(),
+                    onPressed: () => _confirmAndStartDownload(context, modelManager, tier),
                     icon: const Icon(Icons.download_rounded, size: 14),
                     label: const Text('Download'),
                   ),
@@ -219,5 +219,59 @@ class AiModelStatusCard extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Explicit resource download confirmation showing exact size (Apple Guideline 4.2.3(ii)).
+  Future<void> _confirmAndStartDownload(
+    BuildContext context,
+    ModelManagerService modelManager,
+    OnDeviceModelTier tier,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const ValueKey('confirm_model_download_dialog'),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: const [
+            Icon(Icons.download_for_offline_outlined, color: AppColors.primary),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Download On-Device AI?',
+                style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'This will download ${tier.displayName} (${tier.sizeMb.toStringAsFixed(1)} MB) from Hugging Face Hub CDN to your device so Silver Lining can run 100% offline.\n\n'
+          'Wi-Fi is recommended. No personal reflections are sent during download, and you can delete the model anytime in Settings & Privacy.',
+          style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('btn_cancel_model_download_confirm'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+          ),
+          ElevatedButton(
+            key: const ValueKey('btn_confirm_model_download'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Download (${tier.sizeMb.toStringAsFixed(0)} MB)'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await modelManager.downloadAndLoadModel(tier: tier);
+    }
   }
 }

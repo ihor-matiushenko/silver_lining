@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/history_item.dart';
+import '../models/reframe_response.dart';
 import '../screens/auth_screen.dart';
 import '../services/api_reframing_service.dart';
 import '../services/auth_service.dart';
@@ -82,6 +83,99 @@ class _HistoryScreenState extends State<HistoryScreen> {
     } else {
       await StorageService.deleteHistoryItem(item.id);
     }
+  }
+
+  Future<void> _editLocalItem(HistoryItem item) async {
+    final promptController = TextEditingController(text: item.promptText);
+    final reframedController =
+        TextEditingController(text: item.response.reframedText ?? '');
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Edit Saved Reflection',
+          style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: promptController,
+                maxLines: 2,
+                style: AppTypography.body,
+                decoration: InputDecoration(
+                  labelText: 'Original thought',
+                  labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+                  filled: true,
+                  fillColor: AppColors.background,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: reframedController,
+                maxLines: 4,
+                style: AppTypography.body,
+                decoration: InputDecoration(
+                  labelText: 'AI-assisted perspective (editable)',
+                  labelStyle: const TextStyle(color: Colors.white60, fontSize: 12),
+                  filled: true,
+                  fillColor: AppColors.background,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved == true) {
+      final updated = HistoryItem(
+        id: item.id,
+        dateString: item.dateString,
+        promptText: promptController.text.trim().isNotEmpty
+            ? promptController.text.trim()
+            : item.promptText,
+        response: ReframeResponse(
+          isSafe: item.response.isSafe,
+          safetyCategory: item.response.safetyCategory,
+          reframedText: reframedController.text.trim(),
+          crisisTriggered: item.response.crisisTriggered,
+          emergencyHotline: item.response.emergencyHotline,
+        ),
+        isFavorite: item.isFavorite,
+      );
+      await StorageService.updateHistoryItem(updated);
+      await _loadHistory();
+    }
+
+    promptController.dispose();
+    reframedController.dispose();
   }
 
   @override
@@ -175,6 +269,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               item: item,
                               onToggleFavorite: () => _toggleFavorite(item),
                               onDelete: () => _deleteItem(item),
+                              onEdit: isAuth ? null : () => _editLocalItem(item),
                             );
                           },
                         ),
